@@ -46,6 +46,16 @@
 <section class="table-panel" aria-label="Prospectos">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-contact" />
+      <col class="col-w-material" />
+      <col class="col-w-volume" />
+      <col class="col-w-reason" />
+      <col class="col-w-channel" />
+      <col class="col-w-status" />
+      <col class="col-w-date" />
+      <col class="col-w-actions" />
+    </colgroup>
     <thead>
       <tr>
         <th>Contacto</th>
@@ -55,7 +65,7 @@
         <th>Canal</th>
         <th>Estado</th>
         <th>Fecha</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
@@ -90,22 +100,22 @@
         <td class="reason-cell">
           <div class="reason-primary">{{ (c.qualification_reason or c.lead_summary)|truncate_text(80) }}</div>
         </td>
-        <td>
+        <td class="col-channel">
           <span class="badge channel-{{ c.channel.value }}">
             <span class="badge-dot" aria-hidden="true"></span>
             {{ c.channel.value|label_channel }}
           </span>
         </td>
-        <td>
+        <td class="col-status">
           <span class="badge status-{{ c.status.value }}">
             <span class="badge-dot" aria-hidden="true"></span>
             {{ c.status.value|label_status }}
           </span>
         </td>
-        <td class="muted small nowrap">{{ c.qualified_at|format_dt }}</td>
+        <td class="col-date muted small">{{ c.qualified_at|format_dt }}</td>
         <td class="actions-col">
           <div class="row-actions">
-            <a class="btn btn-ghost btn-sm" href="/dashboard/leads/{{ c.id }}">Abrir <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-sm" href="/dashboard/leads/{{ c.id }}">Abrir</a>
           </div>
         </td>
       </tr>

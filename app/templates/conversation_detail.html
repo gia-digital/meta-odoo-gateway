@@ -7,11 +7,12 @@
   <span class="crumb-current">#{{ conversation.id }}</span>
 </nav>
 
-<header class="detail-header">
+<header class="detail-header detail-header-split">
   <div class="detail-identity">
     <span class="avatar avatar-lg" aria-hidden="true">{{ (conversation.user_name or conversation.external_user_id)[0]|upper }}</span>
     <div>
       <h1>{{ conversation.user_name or conversation.external_user_id }}</h1>
+      {% if conversation.user_company %}<p class="detail-subtitle">{{ conversation.user_company }}</p>{% endif %}
       <div class="meta-row">
         <span class="badge channel-{{ conversation.channel.value }}">
           <span class="badge-dot" aria-hidden="true"></span>
@@ -31,7 +32,7 @@
   <form
     method="post"
     action="/dashboard/conversations/{{ conversation.id }}/delete"
-    class="inline-form"
+    class="inline-form detail-actions"
     onsubmit="return confirm('¿Eliminar esta conversación y todo su historial en el gateway? El hilo en Chatwoot no se borra.');"
   >
     <button type="submit" class="btn btn-danger btn-sm">Eliminar conversación</button>
@@ -43,43 +44,59 @@
     <h2>Contacto</h2>
     <dl>
       <div class="dl-row">
-        <dt>External ID</dt>
-        <dd class="mono">{{ conversation.external_user_id }}</dd>
+        <dt>Nombre</dt>
+        <dd>{{ conversation.user_name or "—" }}</dd>
+      </div>
+      <div class="dl-row">
+        <dt>Empresa</dt>
+        <dd>{{ conversation.user_company or "—" }}</dd>
       </div>
       <div class="dl-row">
         <dt>Teléfono</dt>
         <dd>{{ conversation.user_phone or "—" }}</dd>
       </div>
       <div class="dl-row">
-        <dt>Email</dt>
+        <dt>Correo</dt>
         <dd>{{ conversation.user_email or "—" }}</dd>
+      </div>
+      <div class="dl-row">
+        <dt>ID del canal</dt>
+        <dd class="mono">{{ conversation.external_user_id }}</dd>
       </div>
       <div class="dl-row">
         <dt>Calificado</dt>
         <dd>{{ conversation.qualified_at|format_dt }}</dd>
       </div>
       <div class="dl-row">
-        <dt>Odoo lead</dt>
+        <dt>Lead en Odoo</dt>
         <dd>{{ conversation.odoo_lead_id or "— (fase posterior)" }}</dd>
       </div>
     </dl>
   </div>
   <div class="card">
-    <h2>Motivo Meta</h2>
+    <h2>Motivo de calificación</h2>
     <p class="reason-text">{{ conversation.qualification_reason or "Sin motivo registrado." }}</p>
-    {% if signals %}
-    <h3>Señales de score local</h3>
-    <ul class="signals">
-      {% for s in signals %}
-      <li class="{% if s.matched %}matched{% endif %}">
-        <span class="signal-main">
-          <strong>{{ s.name|label_signal }}</strong>
-          <span class="pts">{{ s.points }} pts</span>
-        </span>
-        {% if s.matched and s.evidence %}<span class="evidence">{{ s.evidence }}</span>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
+    {% if conversation.product_interest or conversation.budget or conversation.timeline %}
+    <dl class="detail-inline-dl">
+      {% if conversation.product_interest %}
+      <div class="dl-row">
+        <dt>Material</dt>
+        <dd>{{ conversation.product_interest }}</dd>
+      </div>
+      {% endif %}
+      {% if conversation.budget %}
+      <div class="dl-row">
+        <dt>Volumen</dt>
+        <dd>{{ conversation.budget }}</dd>
+      </div>
+      {% endif %}
+      {% if conversation.timeline %}
+      <div class="dl-row">
+        <dt>Entrega</dt>
+        <dd>{{ conversation.timeline }}</dd>
+      </div>
+      {% endif %}
+    </dl>
     {% endif %}
   </div>
 </section>
@@ -96,7 +113,7 @@
     {% for m in messages %}
     <div class="msg msg-{{ m.direction.value }}">
       <div class="msg-meta">
-        <span>{{ "Cliente" if m.direction.value == "inbound" else "Agente" }}</span>
+        <span>{{ "Cliente" if m.direction.value == "inbound" else "Agente GIA" }}</span>
         <time>{{ m.created_at|format_dt }}</time>
       </div>
       <div class="msg-body">{{ m.body }}</div>
@@ -104,7 +121,27 @@
     {% endfor %}
   </div>
   {% else %}
-  <p class="muted no-margin">Sin mensajes guardados (puede ser un lead enviado solo por webhook).</p>
+  <p class="muted no-margin">Sin mensajes guardados (puede ser un prospecto creado solo por webhook).</p>
   {% endif %}
 </section>
+
+{% if signals %}
+<details class="card collapsible secondary-panel">
+  <summary>
+    <span>Señales internas</span>
+    <span class="msg-count">{{ conversation.score }} pts</span>
+  </summary>
+  <ul class="signals">
+    {% for s in signals %}
+    <li class="{% if s.matched %}matched{% endif %}">
+      <span class="signal-main">
+        <strong>{{ s.name|label_signal }}</strong>
+        <span class="pts">{{ s.points }} pts</span>
+      </span>
+      {% if s.matched and s.evidence %}<span class="evidence">{{ s.evidence }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
 {% endblock %}

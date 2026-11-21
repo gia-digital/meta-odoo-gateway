@@ -137,7 +137,7 @@
 <section class="card recent-leads-card">
   <div class="transcript-header">
     <h2>Últimos prospectos</h2>
-    <a href="/dashboard/leads" class="btn btn-ghost btn-sm">Ver todos →</a>
+    <a href="/dashboard/leads" class="btn btn-ghost btn-sm">Ver todos</a>
   </div>
   {% if recent_leads %}
   <div class="table-wrap table-wrap-flat">
@@ -148,17 +148,28 @@
           <th>Material</th>
           <th>Estado</th>
           <th>Fecha</th>
-          <th class="actions-col"></th>
+          <th class="actions-col">Acción</th>
         </tr>
       </thead>
       <tbody>
         {% for c in recent_leads %}
         <tr>
           <td>
-            <div class="contact-name">{{ c.user_name or c.external_user_id }}</div>
-            {% if c.user_phone %}<div class="muted small">{{ c.user_phone }}</div>{% endif %}
+            <div class="contact-cell">
+              <span class="avatar" aria-hidden="true">{{ (c.user_name or c.external_user_id)[0]|upper }}</span>
+              <div>
+                <div class="contact-name">{{ c.user_name or c.external_user_id }}</div>
+                {% if c.user_phone %}<div class="muted small">{{ c.user_phone }}</div>{% endif %}
+              </div>
+            </div>
           </td>
-          <td>{{ c.product_interest or "—" }}</td>
+          <td>
+            {% if c.product_interest %}
+            <span class="product-label">{{ c.product_interest }}</span>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
           <td>
             <span class="badge status-{{ c.status.value }}">
               <span class="badge-dot" aria-hidden="true"></span>

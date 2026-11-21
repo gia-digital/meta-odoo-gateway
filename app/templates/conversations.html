@@ -48,6 +48,16 @@
 <section class="table-panel" aria-label="Conversaciones">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-id" />
+      <col class="col-w-channel" />
+      <col class="col-w-contact" />
+      <col class="col-w-status" />
+      <col class="col-w-source" />
+      <col class="col-w-score" />
+      <col class="col-w-date" />
+      <col class="col-w-actions" />
+    </colgroup>
     <thead>
       <tr>
         <th>ID</th>
@@ -57,14 +67,14 @@
         <th>Fuente</th>
         <th>Score</th>
         <th>Actualizado</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
       {% for c in conversations %}
       <tr>
-        <td class="mono">#{{ c.id }}</td>
-        <td>
+        <td class="col-id mono">#{{ c.id }}</td>
+        <td class="col-channel">
           <span class="badge channel-{{ c.channel.value }}">
             <span class="badge-dot" aria-hidden="true"></span>
             {{ c.channel.value|label_channel }}
@@ -80,22 +90,22 @@
             </div>
           </div>
         </td>
-        <td>
+        <td class="col-status">
           <span class="badge status-{{ c.status.value }}">
             <span class="badge-dot" aria-hidden="true"></span>
             {{ c.status.value|label_status }}
           </span>
         </td>
-        <td>
+        <td class="col-status">
           <span class="badge source-{{ c.qualification_source.value }}">
             {{ c.qualification_source.value|label_source }}
           </span>
         </td>
-        <td><span class="score-cell{% if c.score >= 8 %} score-high{% elif c.score >= 4 %} score-mid{% endif %}">{{ c.score }}</span></td>
-        <td class="muted small nowrap">{{ c.updated_at|format_dt }}</td>
+        <td class="col-score"><span class="score-cell{% if c.score >= 8 %} score-high{% elif c.score >= 4 %} score-mid{% endif %}">{{ c.score }}</span></td>
+        <td class="col-date muted small">{{ c.updated_at|format_dt }}</td>
         <td class="actions-col">
           <div class="row-actions">
-            <a class="btn btn-ghost btn-sm" href="/dashboard/conversations/{{ c.id }}">Abrir <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-sm" href="/dashboard/conversations/{{ c.id }}">Abrir</a>
           </div>
         </td>
       </tr>

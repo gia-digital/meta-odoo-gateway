@@ -49,7 +49,7 @@ SOURCE_LABELS = {
     "none": "Sin fuente",
     "meta_agent": "Histórico (Meta)",
     "local_score": "Score local",
-    "chatwoot_agent": "Chatwoot Agent Bot",
+    "chatwoot_agent": "Agente Chatwoot",
 }
 SIGNAL_LABELS = {
     "product_mentioned": "Material o línea de acero",
@@ -121,12 +121,33 @@ def truncate(value: Any, length: int = 80) -> str:
     return text[: max(0, length - 1)].rstrip() + "…"
 
 
+def format_bytes(value: Any) -> str:
+    try:
+        size = int(value or 0)
+    except (TypeError, ValueError):
+        return "—"
+    if size < 0:
+        return "—"
+    units = ("B", "KB", "MB", "GB")
+    amount = float(size)
+    unit = units[0]
+    for candidate in units:
+        unit = candidate
+        if amount < 1024 or candidate == units[-1]:
+            break
+        amount /= 1024
+    if unit == "B":
+        return f"{int(amount)} B"
+    return f"{amount:.1f} {unit}".replace(".0 ", " ")
+
+
 templates.env.filters["label_status"] = label_status
 templates.env.filters["label_channel"] = label_channel
 templates.env.filters["label_source"] = label_source
 templates.env.filters["label_signal"] = label_signal
 templates.env.filters["format_dt"] = format_dt
 templates.env.filters["truncate_text"] = truncate
+templates.env.filters["format_bytes"] = format_bytes
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"], include_in_schema=False)
 

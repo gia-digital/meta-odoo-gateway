@@ -12,6 +12,7 @@
     <span class="avatar avatar-lg" aria-hidden="true">{{ (lead.user_name or lead.external_user_id)[0]|upper }}</span>
     <div>
       <h1>{{ lead.user_name or lead.external_user_id }}</h1>
+      {% if lead.user_company %}<p class="detail-subtitle">{{ lead.user_company }}</p>{% endif %}
       <div class="meta-row">
         <span class="badge channel-{{ lead.channel.value }}">
           <span class="badge-dot" aria-hidden="true"></span>
@@ -25,7 +26,7 @@
           {{ lead.qualification_source.value|label_source }}
         </span>
         {% if lead.product_interest %}
-        <span class="meta-chip">Material <strong>{{ lead.product_interest }}</strong></span>
+        <span class="meta-chip">Material <strong class="meta-chip-text">{{ lead.product_interest }}</strong></span>
         {% endif %}
       </div>
     </div>
@@ -41,15 +42,19 @@
         <dd>{{ lead.user_name or "—" }}</dd>
       </div>
       <div class="dl-row">
+        <dt>Empresa</dt>
+        <dd>{{ lead.user_company or "—" }}</dd>
+      </div>
+      <div class="dl-row">
         <dt>Teléfono</dt>
         <dd>{{ lead.user_phone or "—" }}</dd>
       </div>
       <div class="dl-row">
-        <dt>Email</dt>
+        <dt>Correo</dt>
         <dd>{{ lead.user_email or "—" }}</dd>
       </div>
       <div class="dl-row">
-        <dt>ID canal</dt>
+        <dt>ID del canal</dt>
         <dd class="mono">{{ lead.external_user_id }}</dd>
       </div>
       <div class="dl-row">
@@ -74,7 +79,7 @@
         <dd>{{ lead.timeline or "—" }}</dd>
       </div>
       <div class="dl-row">
-        <dt>Horario</dt>
+        <dt>Horario de contacto</dt>
         <dd>{{ lead.preferred_contact_time or "—" }}</dd>
       </div>
       <div class="dl-row">

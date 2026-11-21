@@ -9,16 +9,16 @@
   <link rel="apple-touch-icon" href="/static/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="/static/dashboard.css?v=11" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=14" />
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% if active_nav is defined %}
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <img class="brand-logo" src="/static/logo.png" alt="Grupo Industrial Acerero" width="1024" height="393" />
+      <a class="brand" href="/dashboard/overview" aria-label="GIA Prospectos — inicio">
+        <img class="brand-logo" src="/static/logo-on-dark.png" alt="Grupo Industrial Acerero" width="1024" height="393" />
         <span class="brand-sub">Prospectos · Ventas</span>
-      </div>
+      </a>
       <nav class="nav-pills" id="primary-nav" aria-label="Principal">
         <a href="/dashboard/overview" class="{% if active_nav == 'overview' %}active{% endif %}">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 12.5V7.5M6.5 12.5V3.5M10.5 12.5v-3M13.5 12.5V5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -38,7 +38,7 @@
         </a>
         <a href="/dashboard/knowledge" class="{% if active_nav == 'knowledge' %}active{% endif %}">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h8.5v11H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5zM6 5.5h5M6 8h5M6 10.5h3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-          Knowledge
+          Conocimiento
         </a>
       </nav>
       <div class="topbar-actions">

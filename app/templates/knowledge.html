@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Knowledge — GIA{% endblock %}
+{% block title %}Conocimiento — GIA{% endblock %}
 {% block body_class %}{% if tab in ('products', 'faqs', 'skills', 'files', 'tools') %}table-view{% endif %}{% endblock %}
 {% block content %}
 <div class="{% if tab in ('products', 'faqs', 'skills', 'files', 'tools') %}table-page{% endif %}">
 <header class="page-header">
   <div>
     <p class="eyebrow">Agente GIA</p>
-    <h1>Knowledge</h1>
-    <p class="muted">Aquí se define cómo habla el agente, el modelo y las llaves, el catálogo, el negocio, preguntas frecuentes, skills y archivos. Los cambios se aplican de inmediato.</p>
+    <h1>Conocimiento</h1>
+    <p class="muted">Define cómo habla el agente, el modelo, el catálogo, el negocio, preguntas frecuentes, habilidades y archivos. Los cambios se aplican de inmediato.</p>
   </div>
 </header>
 
@@ -16,25 +16,25 @@
 {% endif %}
 
 <div class="subnav-wrap">
-<nav class="subnav" aria-label="Knowledge">
+<nav class="subnav" aria-label="Conocimiento">
   <a href="/dashboard/knowledge" class="{% if tab == 'overview' %}active{% endif %}">Resumen</a>
   <a href="/dashboard/knowledge/instructions" class="{% if tab == 'instructions' %}active{% endif %}">Instrucciones</a>
   <a href="/dashboard/knowledge/model" class="{% if tab == 'model' %}active{% endif %}">Modelo y llaves</a>
   <a href="/dashboard/knowledge/agent" class="{% if tab == 'agent' %}active{% endif %}">Agente</a>
   <a href="/dashboard/knowledge/products" class="{% if tab == 'products' %}active{% endif %}">Productos</a>
   <a href="/dashboard/knowledge/business" class="{% if tab == 'business' %}active{% endif %}">Negocio</a>
-  <a href="/dashboard/knowledge/faqs" class="{% if tab == 'faqs' %}active{% endif %}">FAQs</a>
-  <a href="/dashboard/knowledge/skills" class="{% if tab == 'skills' %}active{% endif %}">Skills</a>
+  <a href="/dashboard/knowledge/faqs" class="{% if tab == 'faqs' %}active{% endif %}">Preguntas</a>
+  <a href="/dashboard/knowledge/skills" class="{% if tab == 'skills' %}active{% endif %}">Habilidades</a>
   <a href="/dashboard/knowledge/files" class="{% if tab == 'files' %}active{% endif %}">Archivos</a>
   <a href="/dashboard/knowledge/tools" class="{% if tab == 'tools' %}active{% endif %}">Acciones</a>
 </nav>
 </div>
 
 {% if tab == 'overview' %}
-<section class="metric-grid" aria-label="Knowledge">
+<section class="metric-grid" aria-label="Conocimiento">
   <article class="metric-card"><p class="metric-label">Productos activos</p><p class="metric-value">{{ stats.products_active }}</p><p class="metric-meta">de {{ stats.products_total }}</p></article>
-  <article class="metric-card"><p class="metric-label">FAQs activas</p><p class="metric-value">{{ stats.faqs_active }}</p><p class="metric-meta">de {{ stats.faqs_total }}</p></article>
-  <article class="metric-card"><p class="metric-label">Skills activos</p><p class="metric-value">{{ stats.skills_active }}</p><p class="metric-meta">de {{ stats.skills_total }}</p></article>
+  <article class="metric-card"><p class="metric-label">Preguntas activas</p><p class="metric-value">{{ stats.faqs_active }}</p><p class="metric-meta">de {{ stats.faqs_total }}</p></article>
+  <article class="metric-card"><p class="metric-label">Habilidades activas</p><p class="metric-value">{{ stats.skills_active }}</p><p class="metric-meta">de {{ stats.skills_total }}</p></article>
   <article class="metric-card"><p class="metric-label">Archivos</p><p class="metric-value">{{ stats.files_active }}</p><p class="metric-meta">de {{ stats.files_total }}</p></article>
   <article class="metric-card"><p class="metric-label">Fragmentos</p><p class="metric-value">{{ stats.chunks }}</p><p class="metric-meta">contenido que el agente puede consultar</p></article>
 </section>
@@ -43,18 +43,18 @@
   <p class="muted">Última actualización: {{ stats.last_updated|format_dt }}</p>
 </section>
 <section class="card knowledge-sync">
-  <h2>Exportar / importar al repo</h2>
-  <p class="muted">Sincroniza el knowledge vivo (Postgres) con los archivos de <code>agent_info/</code> del repositorio.</p>
+  <h2>Exportar / importar al repositorio</h2>
+  <p class="muted">Sincroniza el conocimiento en Postgres con los archivos de <code>agent_info/</code> del repositorio.</p>
 
   <div class="sync-block">
     <h3 class="sync-title">1. Exportar</h3>
-    <p class="muted sync-help">Baja un ZIP con business, FAQs, skills, products y PDFs para editarlos en el repo.</p>
-    <a class="btn btn-primary" href="/dashboard/knowledge/export">Descargar knowledge (ZIP)</a>
+    <p class="muted sync-help">Descarga un ZIP con negocio, preguntas, habilidades, productos y PDFs para editarlos en el repo.</p>
+    <a class="btn btn-primary" href="/dashboard/knowledge/export">Descargar conocimiento (ZIP)</a>
   </div>
 
   <div class="sync-block">
     <h3 class="sync-title">2. Importar</h3>
-    <p class="muted sync-help">Sobrescribe el knowledge en Postgres. Elige <strong>una</strong> fuente: un ZIP o el <code>agent_info/</code> ya desplegado en el contenedor.</p>
+    <p class="muted sync-help">Sobrescribe el conocimiento en Postgres. Elige <strong>una</strong> fuente: un ZIP o el <code>agent_info/</code> ya desplegado en el contenedor.</p>
     <form class="stack-form sync-import-form" method="post" action="/dashboard/knowledge/import" enctype="multipart/form-data">
       <label class="file-field">ZIP exportado (opcional si usas la casilla de abajo)
         <input type="file" name="upload" accept=".zip,application/zip">
@@ -80,7 +80,7 @@
           <input type="checkbox" name="deactivate_missing" />
           <span>
             <span class="check-label">Desactivar lo que no venga en el import</span>
-            <span class="check-hint">FAQs, skills o productos que estén en Postgres pero no en el paquete pasan a inactivos.</span>
+            <span class="check-hint">Preguntas, habilidades o productos que estén en Postgres pero no en el paquete pasan a inactivos.</span>
           </span>
         </label>
       </fieldset>
@@ -146,7 +146,7 @@
     </label>
     {% endif %}
   </div>
-  <p class="muted small">Las embeddings de Knowledge son fijas en el servidor (<code>OPENAI_EMBEDDING_MODEL=text-embedding-3-small</code>) y usan la llave de OpenAI.</p>
+  <p class="muted small">Las embeddings del conocimiento son fijas en el servidor (<code>OPENAI_EMBEDDING_MODEL=text-embedding-3-small</code>) y usan la llave de OpenAI.</p>
   <button class="btn btn-primary" type="submit">Guardar</button>
 </form>
 <script>
@@ -243,6 +243,8 @@
 
 {% if tab == 'business' %}
 <form class="card stack-form" method="post" action="/dashboard/knowledge/business">
+  <h2>Datos del negocio</h2>
+  <p class="muted">Información que el agente usa para responder sobre compra, pagos, entrega y contacto.</p>
   <label>Descripción
     <textarea name="business_description" rows="6">{{ business.business_description if business else '' }}</textarea>
   </label>
@@ -274,7 +276,7 @@
 {% if tab == 'products' %}
 <div class="table-stage">
 <div class="section-toolbar">
-  <p class="muted">El agente usa este catálogo en cada conversación. Los <strong>calibres y pesos</strong> están en el campo «Detalle» de cada producto (sección <em>CALIBRES Y ESPECIFICACIONES</em>) y en los productos de categoría <em>Especificaciones técnicas (Anexo A)</em>. Tras actualizar <code>product_specs.json</code>, reimporta agent_info.</p>
+  <p class="muted">Catálogo que el agente usa en cada conversación. Los calibres y pesos van en el campo «Detalle» (sección de especificaciones) o en productos de categoría «Especificaciones técnicas». Tras actualizar <code>product_specs.json</code>, vuelve a importar <code>agent_info</code>.</p>
   <button type="button" class="btn btn-primary" data-open-dialog="product-modal">Nuevo producto</button>
 </div>
 
@@ -282,13 +284,20 @@
 <section class="table-panel" aria-label="Productos">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-name" />
+      <col class="col-w-kind" />
+      <col class="col-w-category" />
+      <col class="col-w-status" />
+      <col class="col-w-actions-lg" />
+    </colgroup>
     <thead>
       <tr>
         <th>Nombre</th>
         <th>Tipo</th>
         <th>Categoría</th>
         <th>Estado</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
@@ -399,19 +408,25 @@
     <button type="submit">Filtrar</button>
     {% if pager.page_size != 25 %}<input type="hidden" name="per" value="{{ pager.page_size }}" />{% endif %}
   </form>
-  <button type="button" class="btn btn-primary" data-open-dialog="faq-modal">Nueva FAQ</button>
+  <button type="button" class="btn btn-primary" data-open-dialog="faq-modal">Nueva pregunta</button>
 </div>
 
 {% if faqs %}
-<section class="table-panel" aria-label="FAQs">
+<section class="table-panel" aria-label="Preguntas frecuentes">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-question" />
+      <col class="col-w-category" />
+      <col class="col-w-status" />
+      <col class="col-w-actions-lg" />
+    </colgroup>
     <thead>
       <tr>
         <th>Pregunta</th>
         <th>Categoría</th>
         <th>Estado</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
@@ -441,8 +456,8 @@
 </section>
 {% else %}
 <div class="empty">
-  <p class="empty-title">No hay FAQs todavía</p>
-  <p class="muted">El seed las carga al arrancar si la tabla está vacía.</p>
+  <p class="empty-title">No hay preguntas todavía</p>
+  <p class="muted">Se cargan al arrancar si la tabla está vacía.</p>
 </div>
 {% endif %}
 </div>
@@ -452,7 +467,7 @@
     <input type="hidden" name="list_qs" value="{{ pager.extra }}" />
     <div class="modal-head">
       <div>
-        <h2>{% if editing %}Editar FAQ #{{ editing.id }}{% else %}Nueva FAQ{% endif %}</h2>
+        <h2>{% if editing %}Editar pregunta{% else %}Nueva pregunta{% endif %}</h2>
         <p class="muted">Preguntas que el agente puede responder de inmediato.</p>
       </div>
       {% if editing %}
@@ -477,7 +492,7 @@
       </label>
     </div>
     <div class="modal-foot form-actions">
-      <button class="btn btn-primary" type="submit">Guardar FAQ</button>
+      <button class="btn btn-primary" type="submit">Guardar pregunta</button>
       {% if editing %}
       <a class="btn btn-secondary" href="/dashboard/knowledge/faqs{% if pager.extra %}?{{ pager.extra }}{% endif %}">Cancelar</a>
       {% else %}
@@ -492,19 +507,25 @@
 <div class="table-stage">
 <div class="section-toolbar">
   <p class="muted">Instrucciones que el agente aplica según el tipo de conversación.</p>
-  <button type="button" class="btn btn-primary" data-open-dialog="skill-modal">Nuevo skill</button>
+  <button type="button" class="btn btn-primary" data-open-dialog="skill-modal">Nueva habilidad</button>
 </div>
 
 {% if skills %}
-<section class="table-panel" aria-label="Skills">
+<section class="table-panel" aria-label="Habilidades">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-skill" />
+      <col class="col-w-when" />
+      <col class="col-w-status" />
+      <col class="col-w-actions-lg" />
+    </colgroup>
     <thead>
       <tr>
-        <th>Skill</th>
+        <th>Habilidad</th>
         <th>Cuándo</th>
         <th>Estado</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
@@ -512,7 +533,7 @@
       <tr>
         <td class="contact-name">{{ s.title }}</td>
         <td class="muted">{{ s.when_to_apply|truncate_text(80) }}</td>
-        <td>{% if s.active %}<span class="badge status-qualified"><span class="badge-dot" aria-hidden="true"></span>Activo</span>{% else %}<span class="badge status-inactive"><span class="badge-dot" aria-hidden="true"></span>Inactivo</span>{% endif %}</td>
+        <td class="col-status">{% if s.active %}<span class="badge status-qualified"><span class="badge-dot" aria-hidden="true"></span>Activa</span>{% else %}<span class="badge status-inactive"><span class="badge-dot" aria-hidden="true"></span>Inactiva</span>{% endif %}</td>
         <td class="actions-col">
           <div class="row-actions">
             <a class="btn btn-ghost btn-sm" href="/dashboard/knowledge/skills?edit={{ s.id }}{% if pager.extra %}&{{ pager.extra }}{% endif %}">Editar</a>
@@ -531,8 +552,8 @@
 </section>
 {% else %}
 <div class="empty">
-  <p class="empty-title">No hay skills todavía</p>
-  <p class="muted">Crea el primero para guiar cómo responde el agente.</p>
+  <p class="empty-title">No hay habilidades todavía</p>
+  <p class="muted">Crea la primera para guiar cómo responde el agente.</p>
 </div>
 {% endif %}
 </div>
@@ -542,8 +563,8 @@
     <input type="hidden" name="list_qs" value="{{ pager.extra }}" />
     <div class="modal-head">
       <div>
-        <h2>{% if editing %}Editar skill{% else %}Nuevo skill{% endif %}</h2>
-        <p class="muted">Define cuándo aplicarlo y qué debe hacer el agente.</p>
+        <h2>{% if editing %}Editar habilidad{% else %}Nueva habilidad{% endif %}</h2>
+        <p class="muted">Define cuándo aplicarla y qué debe hacer el agente.</p>
       </div>
       {% if editing %}
       <a class="modal-close" href="/dashboard/knowledge/skills{% if pager.extra %}?{{ pager.extra }}{% endif %}" aria-label="Cerrar">×</a>
@@ -567,7 +588,7 @@
       </label>
     </div>
     <div class="modal-foot form-actions">
-      <button class="btn btn-primary" type="submit">Guardar skill</button>
+      <button class="btn btn-primary" type="submit">Guardar habilidad</button>
       {% if editing %}
       <a class="btn btn-secondary" href="/dashboard/knowledge/skills{% if pager.extra %}?{{ pager.extra }}{% endif %}">Cancelar</a>
       {% else %}
@@ -589,12 +610,18 @@
 <section class="table-panel" aria-label="Archivos">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-file" />
+      <col class="col-w-status" />
+      <col class="col-w-size" />
+      <col class="col-w-actions-xl" />
+    </colgroup>
     <thead>
       <tr>
         <th>Archivo</th>
         <th>Estado</th>
         <th>Tamaño</th>
-        <th class="actions-col"></th>
+        <th class="actions-col">Acción</th>
       </tr>
     </thead>
     <tbody>
@@ -604,14 +631,14 @@
           <div class="contact-name">{{ f.filename }}</div>
           {% if f.error_message %}<div class="muted small">{{ f.error_message }}</div>{% endif %}
         </td>
-        <td>
+        <td class="col-status">
           {% if f.active %}
           <span class="badge status-qualified"><span class="badge-dot" aria-hidden="true"></span>{{ f.status }}</span>
           {% else %}
           <span class="badge status-inactive"><span class="badge-dot" aria-hidden="true"></span>{{ f.status }} · inactivo</span>
           {% endif %}
         </td>
-        <td class="muted">{{ f.byte_size }} B</td>
+        <td class="muted nowrap">{{ f.byte_size|format_bytes }}</td>
         <td class="actions-col">
           <div class="row-actions">
             <form method="post" action="/dashboard/knowledge/files/{{ f.id }}/reindex" class="inline-form">
@@ -669,11 +696,17 @@
 {% endif %}
 
 {% if tab == 'tools' %}
-<p class="muted">Acciones que el agente puede usar al atender un chat. Esta lista no se edita aquí.</p>
 <div class="table-stage">
+<div class="section-toolbar">
+  <p class="muted">Acciones que el agente puede usar al atender un chat. Esta lista no se edita aquí.</p>
+</div>
 <section class="table-panel" aria-label="Acciones">
 <div class="table-wrap table-scroll">
   <table class="data-table">
+    <colgroup>
+      <col class="col-w-tool" />
+      <col class="col-w-when" />
+    </colgroup>
     <thead>
       <tr>
         <th>Acción</th>
@@ -683,7 +716,7 @@
     <tbody>
       {% for t in tools %}
       <tr>
-        <td>{{ t.label }}</td>
+        <td class="contact-name">{{ t.label }}</td>
         <td>{{ t.when }}</td>
       </tr>
       {% endfor %}
