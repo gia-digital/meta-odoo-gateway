@@ -76,7 +76,9 @@ fi
 log "Actualizando imágenes de Postgres, Caddy y backups (misma versión mayor)"
 ensure_backup_dirs
 dc pull db caddy backup
-dc up -d --wait --wait-timeout 300 db caddy backup
+# backup: healthcheck de la imagen corre cada 5m; no incluirlo en --wait
+dc up -d --wait --wait-timeout 300 db caddy
+dc up -d backup
 # shellcheck disable=SC2016 # las variables se expanden dentro del contenedor
 dc exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER EXTENSION vector UPDATE"'
 
