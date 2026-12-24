@@ -1,4 +1,10 @@
 (function () {
+  if (window.self !== window.top) {
+    document.querySelectorAll(".logout-form, #logout-modal").forEach(function (el) {
+      el.remove();
+    });
+  }
+
   var toggle = document.querySelector("[data-nav-toggle]");
   var nav = document.getElementById("primary-nav");
 

@@ -2,7 +2,13 @@
 import pytest
 from starlette.requests import Request
 
-from app.routers.dashboard import COOKIE_NAME, is_dashboard_embed, require_dashboard_auth
+from app.routers.dashboard import (
+    COOKIE_NAME,
+    is_dashboard_embed,
+    is_embedded_view,
+    require_dashboard_auth,
+    templates,
+)
 
 
 def _request(
@@ -134,3 +140,50 @@ async def test_login_from_chatwoot_skips_token_form(embed_settings):
     assert "frame-ancestors" in csp
     assert "https://chatwoot.init.com.mx" in csp
     assert "https://chatwoot.giacerero.com" in csp
+
+
+def test_is_embedded_view_detects_iframe_navigation(embed_settings):
+    # Navegación interna dentro del iframe: Referer ya es el propio dashboard,
+    # pero el navegador mantiene Sec-Fetch-Dest: iframe.
+    req = _request(
+        "/dashboard/leads",
+        headers={
+            "Referer": "https://leads.giacerero.com/dashboard/overview",
+            "Sec-Fetch-Dest": "iframe",
+        },
+    )
+    assert is_embedded_view(req) is True
+
+    top_req = _request(
+        "/dashboard/leads",
+        headers={
+            "Referer": "https://leads.giacerero.com/dashboard/overview",
+            "Sec-Fetch-Dest": "document",
+        },
+    )
+    assert is_embedded_view(top_req) is False
+
+
+def test_base_template_hides_logout_when_embedded(embed_settings):
+    embed_req = _request(
+        "/dashboard/overview",
+        headers={
+            "Referer": "https://chatwoot.giacerero.com/app/accounts/1",
+            "Sec-Fetch-Dest": "iframe",
+        },
+    )
+    embed_html = templates.get_template("base.html").render(
+        {"request": embed_req, "active_nav": "overview"}
+    )
+    assert "logout-modal" not in embed_html
+    assert "/dashboard/logout" not in embed_html
+
+    top_req = _request(
+        "/dashboard/overview",
+        headers={"Sec-Fetch-Dest": "document"},
+    )
+    top_html = templates.get_template("base.html").render(
+        {"request": top_req, "active_nav": "overview"}
+    )
+    assert "logout-modal" in top_html
+    assert "/dashboard/logout" in top_html

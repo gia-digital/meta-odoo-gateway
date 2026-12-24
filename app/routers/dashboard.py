@@ -238,6 +238,17 @@ def is_dashboard_embed(request: Request) -> bool:
     return True
 
 
+def is_embedded_view(request: Request) -> bool:
+    """True cuando el dashboard se renderiza embebido en un iframe (ej. Chatwoot)."""
+    dest = (request.headers.get("sec-fetch-dest") or "").strip().lower()
+    if dest == "iframe":
+        return True
+    return is_dashboard_embed(request)
+
+
+templates.env.globals["is_embedded_view"] = is_embedded_view
+
+
 def set_dashboard_auth_cookie(
     response: StarletteResponse, token: str, *, embed: bool
 ) -> None:
