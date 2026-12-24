@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -217,19 +218,26 @@ def _request_origin(value: Optional[str]) -> Optional[str]:
     return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
 
 
+def _embed_request_origin(request: Request) -> Optional[str]:
+    """Devuelve el origen allowlist de Chatwoot desde Origin o Referer (o None)."""
+    allowed = get_settings().dashboard_embed_origins_list
+    if not allowed:
+        return None
+    for header in ("origin", "referer"):
+        origin = _request_origin(request.headers.get(header))
+        if origin and origin in allowed:
+            return origin
+    return None
+
+
 def is_dashboard_embed(request: Request) -> bool:
     """
     True si la petición viene de un iframe de Chatwoot (orígenes allowlist).
 
-    Requiere Referer del origen permitido. Si el navegador envía Sec-Fetch-Dest,
-    debe ser ``iframe`` (evita abrir el panel en pestaña nueva sin token).
+    Requiere Origin o Referer del origen permitido. Si el navegador envía
+    Sec-Fetch-Dest, debe ser ``iframe``.
     """
-    allowed = get_settings().dashboard_embed_origins_list
-    if not allowed:
-        return False
-
-    referer_origin = _request_origin(request.headers.get("referer"))
-    if not referer_origin or referer_origin not in allowed:
+    if not _embed_request_origin(request):
         return False
 
     dest = (request.headers.get("sec-fetch-dest") or "").strip().lower()
@@ -247,6 +255,75 @@ def is_embedded_view(request: Request) -> bool:
 
 
 templates.env.globals["is_embedded_view"] = is_embedded_view
+
+
+async def verify_chatwoot_admin(
+    chatwoot_origin: str,
+    access_token: str,
+    client: str,
+    uid: str,
+    account_id: Optional[int] = None,
+) -> bool:
+    """Valida contra /api/v1/profile de Chatwoot que el usuario sea administrator."""
+    if not (chatwoot_origin and access_token and client and uid):
+        return False
+
+    profile_url = f"{chatwoot_origin.rstrip('/')}/api/v1/profile"
+    headers = {
+        "access-token": access_token,
+        "client": client,
+        "uid": uid,
+        "token-type": "Bearer",
+        "Accept": "application/json",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as http:
+            resp = await http.get(profile_url, headers=headers)
+    except httpx.HTTPError as exc:
+        logger.warning("chatwoot_embed_auth_http_error", error=str(exc))
+        return False
+
+    if resp.status_code != 200:
+        logger.info("chatwoot_embed_auth_rejected", status_code=resp.status_code)
+        return False
+
+    try:
+        data = resp.json()
+    except ValueError:
+        return False
+    if not isinstance(data, dict):
+        return False
+
+    settings = get_settings()
+    target_account_id: Optional[int] = None
+    configured_base = (settings.chatwoot_base_url or "").strip().rstrip("/")
+    if settings.chatwoot_account_id > 0 and (
+        not configured_base or chatwoot_origin.rstrip("/") == configured_base
+    ):
+        target_account_id = settings.chatwoot_account_id
+    elif account_id and account_id > 0:
+        target_account_id = account_id
+
+    accounts = data.get("accounts")
+    if target_account_id is not None:
+        if not isinstance(accounts, list):
+            return False
+        for acc in accounts:
+            if (
+                isinstance(acc, dict)
+                and acc.get("id") == target_account_id
+                and acc.get("role") == "administrator"
+            ):
+                return True
+        return False
+
+    return data.get("role") == "administrator"
+
+
+def _safe_dashboard_next(path: Optional[str]) -> str:
+    if path and path.startswith("/dashboard/") and not path.startswith("//"):
+        return path
+    return "/dashboard/overview"
 
 
 def set_dashboard_auth_cookie(
@@ -275,11 +352,6 @@ def clear_dashboard_auth_cookie(response: StarletteResponse) -> None:
     response.delete_cookie(COOKIE_NAME, path="/", samesite="none", secure=True)
 
 
-def mark_embed_auth_cookie(request: Request) -> None:
-    """Pide al middleware que fije la cookie tras la respuesta (navegación dentro del iframe)."""
-    request.state.set_dashboard_embed_cookie = True
-
-
 def _rel_path(request: Request, name: str, **path_params: Any) -> str:
     """Ruta relativa para redirects (evita Location http:// detrás de Caddy → mixed content)."""
     return request.url_for(name, **path_params).path
@@ -289,9 +361,6 @@ async def require_dashboard_auth(request: Request) -> None:
     _check_admin_ip(request)
     token = request.cookies.get(COOKIE_NAME)
     if _token_valid(token):
-        return
-    if is_dashboard_embed(request):
-        mark_embed_auth_cookie(request)
         return
     raise HTTPException(
         status_code=status.HTTP_303_SEE_OTHER,
@@ -683,18 +752,54 @@ async def dashboard_login(request: Request):
         return RedirectResponse(
             url=_rel_path(request, "dashboard_overview"), status_code=303
         )
-    if is_dashboard_embed(request):
-        response = RedirectResponse(
-            url=_rel_path(request, "dashboard_overview"), status_code=303
-        )
-        set_dashboard_auth_cookie(
-            response, get_settings().admin_api_token, embed=True
-        )
-        return response
     return templates.TemplateResponse(
         "login.html",
         {"request": request, "error": None},
     )
+
+
+@router.post("/embed-auth", response_class=HTMLResponse, name="dashboard_embed_auth")
+async def dashboard_embed_auth(
+    request: Request,
+    access_token: str = Form(""),
+    client: str = Form(""),
+    uid: str = Form(""),
+    account_id: Optional[int] = Form(default=None),
+    next: str = Form("/dashboard/overview"),
+):
+    """Autentica un iframe de Chatwoot validando que el usuario sea administrator."""
+    _check_admin_ip(request)
+    origin = _embed_request_origin(request)
+    dest = (request.headers.get("sec-fetch-dest") or "").strip().lower()
+    if not origin or (dest and dest != "iframe"):
+        response = HTMLResponse(
+            "<h1>Acceso restringido</h1><p>Origen no permitido.</p>",
+            status_code=403,
+        )
+        clear_dashboard_auth_cookie(response)
+        return response
+
+    is_admin = await verify_chatwoot_admin(
+        origin,
+        access_token=access_token,
+        client=client,
+        uid=uid,
+        account_id=account_id,
+    )
+    if not is_admin:
+        response = HTMLResponse(
+            "<h1>Acceso restringido</h1>"
+            "<p>Solo los administradores de Chatwoot pueden abrir el panel de Agente IA.</p>",
+            status_code=403,
+        )
+        clear_dashboard_auth_cookie(response)
+        return response
+
+    response = RedirectResponse(url=_safe_dashboard_next(next), status_code=303)
+    set_dashboard_auth_cookie(
+        response, get_settings().admin_api_token, embed=True
+    )
+    return response
 
 
 @router.post("/login", response_class=HTMLResponse)
